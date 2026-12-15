@@ -1,5 +1,8 @@
 # explain_me
 
+[![CI](https://github.com/kcc920926-droid/explain_me/actions/workflows/ci.yml/badge.svg)](https://github.com/kcc920926-droid/explain_me/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **개념부터 사건, 문서, 시스템까지. 이해가 필요한 주제를 근거 있는 시각 설명으로 바꾸는 Agent Skill.**
 
 시각 설명은 **보는 방식과 디자인을 직접 골라** 완성합니다. 호스트 내부 미리보기와 HTML 갤러리 중에서 선택하고, 주제에 맞는 여러 시안을 비교하세요.
@@ -66,13 +69,14 @@ Use $explain-me. 이 문서의 핵심 주장과 근거를 설명해줘.
 | 4. 완성 | 선택한 구성의 최종 설명을 확인합니다. | SVG와 필요한 세부 설명을 받습니다. |
 
 - **표시 방식:** 호스트 내부 미리보기와 HTML 갤러리 중에서 사용자가 고릅니다. 한쪽을 기본값이나 자동 대체 방식으로 강제하지 않습니다.
-- **시안 수:** 개수를 고정하지 않습니다. 약 6개는 참고값이며, 요청과 의미 있는 디자인 차이에 따라 조절합니다. 숫자를 채우려고 비슷한 시안을 늘리지 않습니다.
-- **디자인 선택:** 실제 시안을 본 뒤 내장 선택 도구나 대화에서 번호로 고릅니다. 이미 정한 방식이나 디자인은 다시 묻지 않습니다.
+- **시안 수:** 개수를 고정하지 않습니다. 뚜렷이 다른 3~4개 구성을 기본 참고값으로 삼되, 요청과 의미 있는 디자인 차이에 따라 조절합니다. 숫자를 채우려고 비슷한 시안을 늘리지 않습니다.
+- **정적 SVG 레이아웃 검증:** 시안을 보여주기 전에 하네스(`lint` / `inspect`)가 `11px` 미만 글자, 한글 폭을 고려한 카드·`viewBox` 밖 텍스트 잘림, 텍스트 겹침, 중복 `id`, 다크 테마 누락을 먼저 점검합니다.
+- **디자인 선택과 메모:** 실제 시안을 본 뒤 내장 선택 도구나 대화에서 번호로 고릅니다. HTML 갤러리에서는 **2개 시안 나란히 비교(스크롤 동기화)**, **라이트·다크 테마 미리보기 전환**, **선택 시 보완·수정 메모(`note`) 전달**도 지원합니다. 이미 정한 방식이나 디자인은 다시 묻지 않습니다.
 - **요청 우선:** 텍스트 설명이나 특정 디자인을 요청했다면 그대로 따릅니다. 간단한 사실 답변에 시안 선택을 끼워 넣지 않습니다.
 
-[선택 하네스 안내](references/ui-selection.md)에 표시 방식과 실행 명령이 있습니다. 공통 상태는 SVG 시안, `manifest.json`, `selection.json`이며, `inspect`·`choose`·`status`는 HTML이나 브라우저 없이 동작합니다. 선택은 재개 시에도 유지되며, 시안이나 비교 내용이 바뀌면 다시 선택합니다.
+[선택 하네스 안내](references/ui-selection.md)에 표시 방식과 실행 명령이 있습니다. 공통 상태는 SVG 시안, `manifest.json`, `selection.json`이며, `inspect`·`lint`·`choose`·`status`는 HTML이나 브라우저 없이 동작합니다. 선택(및 수정 메모)은 재개 시에도 유지되며, 시안이나 비교 내용이 바뀌면 다시 선택합니다.
 
-호스트 내부 보기에서는 현재 앱의 이미지·미리보기 기능을 사용하고 대화에서 선택할 수 있습니다. HTML 보기에서는 자체 포함된 비교 파일에서 확대해 볼 수 있습니다. 선택 저장용 로컬 서버와 JSON 다운로드는 선택 사항이며, HTML을 선택해도 대화에서 번호로 답할 수 있습니다.
+호스트 내부 보기에서는 현재 앱의 이미지·미리보기 기능을 사용하고 대화에서 선택할 수 있습니다. HTML 보기에서는 자체 포함된 비교 파일에서 확대하거나 두 시안을 나란히 비교해 볼 수 있습니다. 선택 저장용 로컬 서버(`serve --once` 자동 종료 지원)와 JSON 다운로드는 선택 사항이며, HTML을 선택해도 대화에서 번호로 답할 수 있습니다.
 
 공통 명령에는 Python 3.9+가 필요하며 외부 패키지는 사용하지 않습니다. 호스트별 미리보기와 내장 선택 도구의 지원 범위는 다를 수 있지만, 같은 시안과 선택 파일을 사용합니다.
 
@@ -80,7 +84,11 @@ Use $explain-me. 이 문서의 핵심 주장과 근거를 설명해줘.
 
 저장소와 표시 이름은 **`explain_me`**입니다. Agent Skills의 이름 규칙에 맞춘 **호출 ID와 설치 폴더 이름은 `explain-me`**입니다. 기존 `svg-eli5-archify`를 설치했다면 해당 폴더를 `explain-me`로 이름을 바꾸고 업데이트하거나, 새 위치에 설치한 뒤 기존 항목을 비활성화해 중복을 피하세요. 직접 수정한 파일은 먼저 보존하세요.
 
-아래는 개인용 설치 예시입니다. `~`는 홈 디렉터리입니다.
+아래는 개인용 설치 예시입니다. `~`는 홈 디렉터리입니다. `skills` CLI를 쓰는 환경에서는 한 줄로도 추가할 수 있습니다.
+
+```sh
+npx skills add kcc920926-droid/explain_me
+```
 
 ### Codex
 
@@ -124,11 +132,13 @@ Use explain-me to explain the sequence of events in this article.
 | [references/repository-analysis.md](references/repository-analysis.md) | 저장소·인프라를 설명할 때만 읽는 전문 지침 |
 | [agents/openai.yaml](agents/openai.yaml) | 선택 사항인 Codex 표시 이름·설명·기본 프롬프트 |
 | [references/ui-selection.md](references/ui-selection.md) | 표시 방식과 디자인을 선택하는 흐름 |
-| [scripts/ui_harness.py](scripts/ui_harness.py) | 시안 검사, 선택 저장·재개, HTML 갤러리 명령 |
-| [assets/ui-selection.html](assets/ui-selection.html) | 시안 수에 맞춰 표시되는 HTML 비교 화면 |
-| [tests/test_ui_harness.py](tests/test_ui_harness.py) | 하네스 동작 검증 |
+| [scripts/ui_harness.py](scripts/ui_harness.py) | 시안 보안·레이아웃 정적 린트(`lint`), 선택·메모 저장·재개, HTML 갤러리 빌드·원샷 서버(`serve --once`) |
+| [assets/ui-selection.html](assets/ui-selection.html) | 2개 나란히 비교, 라이트·다크 테마 전환, 수정 메모 입력을 지원하는 HTML 비교 화면 |
+| [tests/test_ui_harness.py](tests/test_ui_harness.py) | 하네스·SVG 기하 린터·갤러리 동작 검증 |
 | [docs/overview.svg](docs/overview.svg) | README의 데스크톱 시각 설명 |
 | [docs/overview-mobile.svg](docs/overview-mobile.svg) | 작은 화면에서도 읽을 수 있는 별도 구성 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 기여 원칙 및 제출 전 로컬 검증 안내 |
+| [LICENSE](LICENSE) | MIT 오픈소스 라이선스 |
 
 저장소 분석에서는 `declared`(설정), `intended`(의도), `recorded`(과거 기록), `observed`(이번 분석 중 실시간 관측)를 계속 구분합니다. 관측 시점을 모르면 모른다고 표시하고, 저장된 기록을 현재 실행 상태처럼 설명하지 않습니다.
 
@@ -136,6 +146,8 @@ Use explain-me to explain the sequence of events in this article.
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 scripts/ui_harness.py lint --strict docs/overview.svg
+python3 scripts/ui_harness.py lint --strict docs/overview-mobile.svg
 ```
 
 생성한 시안과 선택 파일은 스킬 패키지 밖의 작업 출력 폴더에 둡니다.

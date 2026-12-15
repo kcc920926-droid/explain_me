@@ -44,10 +44,11 @@ not select a draft.
 ## Prepare meaningful alternatives
 
 Choose the count from the user's request and the useful design directions.
-Around six is a starting reference when unspecified, not a quota or limit. Fewer
-strong alternatives are better than padded duplicates; add more when they serve
-a real comparison. If the user already specifies one design, follow that direction
-as described in `SKILL.md` instead of forcing a comparison.
+Three to four distinct structural compositions is a starting reference when
+unspecified, not a quota or limit. Fewer strong alternatives are better than
+padded duplicates; add more when they serve a real comparison. If the user
+already specifies one design, follow that direction as described in `SKILL.md`
+instead of forcing a comparison.
 
 Keep the same central answer, evidence, relationships, examples, and uncertainty
 across drafts. If an analogy helps, preserve its meaning across the alternatives.
@@ -90,8 +91,12 @@ options; replace the list, labels, and filenames with the actual drafts):
 ```
 
 SVG paths are relative to the manifest directory and must stay inside it.
-Each SVG needs a positive `viewBox`, `title`, and `desc`. Scripts, embedded HTML,
-external references, external CSS, and XML entities are unsupported.
+Each SVG needs a positive `viewBox`, `title`, `desc`, and unique `id` attributes.
+Scripts, embedded HTML, external references, external CSS, and XML entities are
+unsupported. Run `python3 /path/to/skill/scripts/ui_harness.py lint /path/to/output/manifest.json`
+(or inspect the `warnings` field returned by `inspect`) to catch `< 11px` text,
+card/viewBox text overflow (including wide CJK glyphs), overlapping labels, and
+missing dark-theme palettes before showing drafts to the user.
 
 ## Choice 1: Present inside the host
 
@@ -101,9 +106,10 @@ Follow this route when the user selects in-host review.
 python3 /path/to/skill/scripts/ui_harness.py inspect /path/to/output/manifest.json
 ```
 
-This validates the manifest and SVGs and returns the title, fingerprint, and
-numbered options as JSON, without creating HTML or changing the saved choice.
-`inspect`, `choose`, and `status` do not depend on the HTML template or a server.
+This validates the manifest and SVGs and returns the title, fingerprint, layout
+warning count, and numbered options (each with its `warnings` array) as JSON,
+without creating HTML or changing the saved choice. `inspect`, `lint`, `choose`,
+and `status` do not depend on the HTML template or a server.
 
 - Inspect the tools actually available in the current session and mode. Prefer
   in-conversation image output or a local preview pane. When the host cannot
@@ -120,8 +126,10 @@ numbered options as JSON, without creating HTML or changing the saved choice.
   with the same command:
 
 ```bash
-python3 /path/to/skill/scripts/ui_harness.py choose /path/to/output/manifest.json 3
+python3 /path/to/skill/scripts/ui_harness.py choose /path/to/output/manifest.json 3 --note "Add a concrete cache-miss example"
 ```
+
+Omit `--note` when the user selected an option without asking for tweaks.
 
 Use the actual IDs when asking, such as “1·2·3번 중 어떤 시안으로 진행할까요?”
 for the example above. A picker default, idle timeout, automated hook response,
@@ -145,22 +153,26 @@ python3 /path/to/skill/scripts/ui_harness.py build /path/to/output/manifest.json
 ```
 
 This writes `compare.html`, a self-contained gallery with a responsive card grid,
-full-size previews, keyboard-accessible radio choices, and no preselection. Visible
-counts and accessibility labels follow the actual number of options.
+full-size previews, side-by-side 2-up comparison, light/dark SVG theme preview
+toggles, an optional revision-note input, keyboard-accessible radio choices, and
+no preselection. Visible counts and accessibility labels follow the actual number
+of options.
 Use an in-host HTML preview when available, or a browser if appropriate, and
 include a link in the handoff. A plain chat reply remains valid in this mode too.
 
-For local hosts, run the optional browser selection server in a background
-terminal session:
+For local hosts that allow loopback sockets, run the optional browser selection
+server in a background terminal session (pass `--once` so the server exits
+cleanly as soon as the user confirms a choice):
 
 ```bash
-python3 /path/to/skill/scripts/ui_harness.py serve /path/to/output/manifest.json
+python3 /path/to/skill/scripts/ui_harness.py serve --once /path/to/output/manifest.json
 ```
 
 It prints a loopback URL with an automatically assigned port. Open that URL on
-the same computer. Clicking **이 시안으로 진행** writes `selection.json` next to
-the manifest. Keep the session alive while awaiting the user; stop it when the
-selection is collected or the task is canceled. Do not poll in a blocking loop.
+the same computer. Clicking **이 시안으로 진행** writes `selection.json` (including
+any optional `note`) next to the manifest. If a network-restricted agent sandbox
+blocks loopback sockets, use `build` to write standalone `compare.html` instead.
+Do not poll in a blocking loop.
 
 The standalone HTML works without the server. Its confirmation button downloads
 a selection JSON file and clearly states that it must be handed back. If the
@@ -190,5 +202,7 @@ collecting a new choice. A valid saved choice can be reused after a restart with
 asking again. Recheck status before finalizing if the user may have changed their choice.
 
 Create the final SVG separately from the frozen drafts, preserving the selected
-layout. Complete its evidence and visual checks, then deliver the final SVG with
-at most the short handoff allowed by `SKILL.md`.
+layout and incorporating any `selection.note` refinements. Run
+`python3 /path/to/skill/scripts/ui_harness.py lint --strict /path/to/output/final.svg`
+alongside your evidence and visual checks, then deliver the final SVG with at
+most the short handoff allowed by `SKILL.md`.

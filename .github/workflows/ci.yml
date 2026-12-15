@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python ${{ matrix.python-version }} · Harness & SVG Lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Lint repository SVG overviews
+        run: |
+          python scripts/ui_harness.py lint --strict docs/overview.svg
+          python scripts/ui_harness.py lint --strict docs/overview-mobile.svg
+      - name: Verify SKILL.md frontmatter contract
+        run: |
+          python -c '
+          from pathlib import Path
+          text = Path("SKILL.md").read_text(encoding="utf-8")
+          assert text.startswith("---\n"), "Missing YAML frontmatter start"
+          end = text.find("\n---\n", 4)
+          assert end > 0, "Missing YAML frontmatter end"
+          header = text[4:end]
+          assert "name: explain-me" in header, "Expected skill name explain-me"
+          assert "description:" in header, "Expected skill description"
+          '

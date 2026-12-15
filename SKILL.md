@@ -79,11 +79,12 @@ final design, or another format; simple factual answers do not need a UI review.
   method is an automatic default or a fallback imposed on the user. If the chosen
   method is unavailable, explain the limitation and let the user choose another.
 - Create rendered SVG UI drafts from the same central answer, evidence,
-  relationships, and uncertainty. Use around six as an initial reference when no
-  count is requested; adapt the count to the user's request, subject complexity,
-  and meaningful design directions. Do not pad the comparison to hit a quota.
-  Vary hierarchy, layout, typography, and visual treatment; changing colors alone
-  is insufficient. Keep the structure appropriate to the subject.
+  relationships, and uncertainty. Use three to four distinct structural
+  directions as an initial reference when no count is requested; adapt the count
+  to the user's request, subject complexity, and meaningful design directions.
+  Do not pad the comparison to hit a quota. Vary hierarchy, layout, typography,
+  and visual treatment; changing colors alone is insufficient. Keep the structure
+  appropriate to the subject.
 - Show the alternatives with stable numbers, short names, differences, and
   readable previews using the selected presentation method. For in-host review,
   use its image output, file preview, or available visual surface. For HTML review,
@@ -95,10 +96,13 @@ final design, or another format; simple factual answers do not need a UI review.
   A recommendation, highlighted card, elapsed time, or tool-generated selection
   is not the user's choice. Do not click selection controls on their behalf.
 - Keep SVG drafts, `manifest.json`, and `selection.json` as shared state across
-  presentation methods. `scripts/ui_harness.py inspect` validates and lists drafts
-  without building HTML. Record an explicit chat or native-tool choice with the
-  harness, or read the choice saved by its local browser UI. Resume only from a
-  valid selection for the current drafts and preserve the chosen layout.
+  presentation methods. `scripts/ui_harness.py inspect` validates drafts and
+  reports static layout/readability warnings (`small_font`, `container_overflow`,
+  `viewbox_overflow`, `text_overlap`, `missing_dark_theme`) without building HTML;
+  fix layout warnings before presenting drafts. Record an explicit chat or
+  native-tool choice (and any revision `note`) with the harness, or read the
+  choice saved by its local browser UI. Resume only from a valid selection for
+  the current drafts, preserve the chosen layout, and apply any attached `note`.
 - If the user explicitly supplies a preferred design or asks to skip comparison,
   honor that instruction. If they request new alternatives, update the comparison
   and obtain a new choice.
@@ -167,8 +171,10 @@ readers should not need JavaScript or a separate hosted app to understand it.
   where relevant; do not label every sentence mechanically.
 - Render and inspect desktop and mobile layouts and both themes where supported.
   Fix clipping, overlaps, misleading arrows, weak contrast, and unreadable text.
-- Validate standalone SVG as XML and keep it free of external runtime dependencies.
-  If rendering is unavailable, return the artifact and state which checks remain.
+- Validate standalone SVG as XML (`scripts/ui_harness.py lint --strict <final.svg>`)
+  and keep it free of duplicate IDs, layout/readability warnings, and external
+  runtime dependencies. If rendering is unavailable, return the artifact and
+  state which visual checks remain.
 - Deliver the explanation in the same turn, with the visual or its link unless
   the user requested another format. Give a brief takeaway rather than duplicating
   the visual in a long prose summary.
