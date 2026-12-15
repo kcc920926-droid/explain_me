@@ -1,9 +1,13 @@
 # explain_me
 
 [![CI](https://github.com/kcc920926-droid/explain_me/actions/workflows/ci.yml/badge.svg)](https://github.com/kcc920926-droid/explain_me/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kcc920926-droid/explain_me)](https://github.com/kcc920926-droid/explain_me/releases)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**개념부터 사건, 문서, 시스템까지. 이해가 필요한 주제를 근거 있는 시각 설명으로 바꾸는 Agent Skill.**
+**개념부터 사건, 문서, 시스템까지. 근거 있는 시각 설명(SVG)을 생성·검증·비교하는 Python CLI · MCP 서버 & Agent Skill 툴킷.**
+
+외부 런타임 의존성 없는(`Python 3.9+` 표준 라이브러리 전용) **SVG 정적 기하·WCAG 명암비 린터**, **다중 시안 비교 갤러리**, **표준 `stdio` MCP 서버**, 그리고 Codex·Claude Code·Gemini CLI용 **Agent Skill**을 하나의 패키지로 제공합니다.
 
 시각 설명은 **보는 방식과 디자인을 직접 골라** 완성합니다. 호스트 내부 미리보기와 HTML 갤러리 중에서 선택하고, 주제에 맞는 여러 시안을 비교하세요.
 
@@ -70,7 +74,7 @@ Use $explain-me. 이 문서의 핵심 주장과 근거를 설명해줘.
 
 - **표시 방식:** 호스트 내부 미리보기와 HTML 갤러리 중에서 사용자가 고릅니다. 한쪽을 기본값이나 자동 대체 방식으로 강제하지 않습니다.
 - **시안 수:** 개수를 고정하지 않습니다. 뚜렷이 다른 3~4개 구성을 기본 참고값으로 삼되, 요청과 의미 있는 디자인 차이에 따라 조절합니다. 숫자를 채우려고 비슷한 시안을 늘리지 않습니다.
-- **정적 SVG 레이아웃 검증:** 시안을 보여주기 전에 하네스(`lint` / `inspect`)가 `11px` 미만 글자, 한글 폭을 고려한 카드·`viewBox` 밖 텍스트 잘림, 텍스트 겹침, 중복 `id`, 다크 테마 누락을 먼저 점검합니다.
+- **정적 SVG 레이아웃·명암비 검증:** 시안을 보여주기 전에 `explain-me lint`(`scripts/ui_harness.py lint`)가 `11px` 미만 글자, 한글 폭 가중치를 반영한 카드·`viewBox` 밖 텍스트 잘림, 텍스트 겹침, 중복 `id`, 다크 테마 누락, 라이트·다크 양쪽의 **WCAG 2.1 AA 명암비(`low_contrast`)** 를 정적 검사합니다.
 - **디자인 선택과 메모:** 실제 시안을 본 뒤 내장 선택 도구나 대화에서 번호로 고릅니다. HTML 갤러리에서는 **2개 시안 나란히 비교(스크롤 동기화)**, **라이트·다크 테마 미리보기 전환**, **선택 시 보완·수정 메모(`note`) 전달**도 지원합니다. 이미 정한 방식이나 디자인은 다시 묻지 않습니다.
 - **요청 우선:** 텍스트 설명이나 특정 디자인을 요청했다면 그대로 따릅니다. 간단한 사실 답변에 시안 선택을 끼워 넣지 않습니다.
 
@@ -122,23 +126,72 @@ Use explain-me to explain the sequence of events in this article.
 
 프로젝트에만 설치하려면 Codex는 `.agents/skills/explain-me`, Claude Code는 `.claude/skills/explain-me`를 사용합니다. Gemini CLI는 설치 명령에 `--scope workspace`를 추가합니다.
 
-설치와 호출은 [Codex 문서](https://developers.openai.com/codex/skills/), [Claude Code 문서](https://code.claude.com/docs/en/skills), [Gemini CLI 문서](https://geminicli.com/docs/cli/using-agent-skills/)를 기준으로 안내합니다. 공통 지침은 이식 가능하도록 작성했으며, 세 호스트에서의 실제 실행을 모두 검증한 것은 아닙니다.
+설치와 호출은 [Codex 문서](https://developers.openai.com/codex/skills/), [Claude Code 문서](https://code.claude.com/docs/en/skills), [Gemini CLI 문서](https://geminicli.com/docs/cli/using-agent-skills/)를 기준으로 안내합니다.
+
+## Python CLI · 라이브러리 · MCP 서버로 사용하기
+
+스킬 지침 없이도 LLM/에이전트가 생성한 SVG 다이어그램을 CI에서 정적 검증하거나, 다중 시안 비교 갤러리 및 MCP 도구를 단독 소프트웨어로 설치해 쓸 수 있습니다(외부 의존성 0개).
+
+### CLI 설치 및 주요 명령
+
+```sh
+# pip 또는 uv로 설치
+pip install git+https://github.com/kcc920926-droid/explain_me.git
+
+# 1) 단독 SVG 또는 manifest.json 정적 레이아웃·WCAG 명암비 엄격 검사
+explain-me lint --strict docs/overview.svg
+
+# 2) 새 시안 비교 폴더(manifest.json + 라이트/다크 대응 기본 SVG) 초기화
+explain-me init ./output/cache-explainer --title "캐시가 빠른 이유" --count 3
+
+# 3) 독립 비교 갤러리(compare.html) 빌드 또는 1회 선택 후 자동 종료되는 로컬 서버 실행
+explain-me build ./output/cache-explainer/manifest.json
+explain-me serve --once ./output/cache-explainer/manifest.json
+```
+
+### MCP 서버 (`stdio`) 연결
+
+Codex, Claude Desktop, Claude Code, Cursor 등에서 `explain-me mcp`를 등록하면 `lint_svg`, `init_drafts`, `inspect_drafts`, `build_gallery`, `record_selection`, `get_selection_status` 6개 도구를 바로 호출할 수 있습니다.
+
+```json
+{
+  "mcpServers": {
+    "explain-me": {
+      "command": "explain-me",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+### Python 라이브러리 호출
+
+```python
+from pathlib import Path
+from explain_me import lint_svg
+
+warnings = lint_svg(Path("docs/overview.svg").read_bytes(), "overview.svg")
+assert warnings == []
+```
 
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
+| [pyproject.toml](pyproject.toml) | 무의존성 Python 패키지 및 `explain-me` CLI 엔트리포인트 정의 |
+| [src/explain_me/svg_linter.py](src/explain_me/svg_linter.py) | SVG 보안·포트빌리티 검증, 한글 폭 기하 레이아웃 및 라이트·다크 WCAG AA 명암비 정적 린터 |
+| [src/explain_me/gallery.py](src/explain_me/gallery.py) | 시안 스캐폴딩(`init`), 매니페스트·지문 검증, 선택·메모 원자적 저장, 비교 갤러리 서버 |
+| [src/explain_me/mcp_server.py](src/explain_me/mcp_server.py) | JSON-RPC 2.0 `stdio` 기반 MCP 서버 (`explain-me mcp`) |
+| [src/explain_me/cli.py](src/explain_me/cli.py) | `explain-me` 통합 커맨드라인 인터페이스 |
+| [scripts/ui_harness.py](scripts/ui_harness.py) | 패키지 미설치 스킬 폴더 클론 환경용 하위 호환 실행 래퍼 |
+| [assets/ui-selection.html](assets/ui-selection.html) | 2개 나란히 비교, 라이트·다크 테마 전환, 수정 메모 입력을 지원하는 HTML 비교 화면 |
 | [SKILL.md](SKILL.md) | 독자 파악, 설명 구조 선택, 근거 관리, 시각화, 검증의 공통 지침 |
 | [references/repository-analysis.md](references/repository-analysis.md) | 저장소·인프라를 설명할 때만 읽는 전문 지침 |
-| [agents/openai.yaml](agents/openai.yaml) | 선택 사항인 Codex 표시 이름·설명·기본 프롬프트 |
 | [references/ui-selection.md](references/ui-selection.md) | 표시 방식과 디자인을 선택하는 흐름 |
-| [scripts/ui_harness.py](scripts/ui_harness.py) | 시안 보안·레이아웃 정적 린트(`lint`), 선택·메모 저장·재개, HTML 갤러리 빌드·원샷 서버(`serve --once`) |
-| [assets/ui-selection.html](assets/ui-selection.html) | 2개 나란히 비교, 라이트·다크 테마 전환, 수정 메모 입력을 지원하는 HTML 비교 화면 |
-| [tests/test_ui_harness.py](tests/test_ui_harness.py) | 하네스·SVG 기하 린터·갤러리 동작 검증 |
-| [docs/overview.svg](docs/overview.svg) | README의 데스크톱 시각 설명 |
-| [docs/overview-mobile.svg](docs/overview-mobile.svg) | 작은 화면에서도 읽을 수 있는 별도 구성 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 기여 원칙 및 제출 전 로컬 검증 안내 |
-| [LICENSE](LICENSE) | MIT 오픈소스 라이선스 |
+| [agents/openai.yaml](agents/openai.yaml) | Codex 표시 이름·설명·기본 프롬프트 |
+| [tests/](tests/) | 패키지·WCAG 명암비 린터·MCP 프로토콜·갤러리 단위 테스트 스위트 |
+| [docs/overview.svg](docs/overview.svg) · [docs/overview-mobile.svg](docs/overview-mobile.svg) | README의 데스크톱·모바일 시각 설명 |
+| [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [LICENSE](LICENSE) | 버전별 변경 이력, 기여 안내, MIT 라이선스 |
 
 저장소 분석에서는 `declared`(설정), `intended`(의도), `recorded`(과거 기록), `observed`(이번 분석 중 실시간 관측)를 계속 구분합니다. 관측 시점을 모르면 모른다고 표시하고, 저장된 기록을 현재 실행 상태처럼 설명하지 않습니다.
 

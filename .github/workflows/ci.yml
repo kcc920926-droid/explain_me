@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -10,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Python ${{ matrix.python-version }} · Harness & SVG Lint
+    name: Python ${{ matrix.python-version }} · Package, MCP & SVG Lint
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -21,10 +22,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run unit tests
+      - name: Run unit test suite
         run: python -m unittest discover -s tests -v
-      - name: Lint repository SVG overviews
+      - name: Install package and verify CLI & strict SVG lint
         run: |
-          python scripts/ui_harness.py lint --strict docs/overview.svg
-          python scripts/ui_harness.py lint --strict docs/overview-mobile.svg
-
+          python -m pip install .
+          explain-me --version
+          explain-me lint --strict docs/overview.svg
+          explain-me lint --strict docs/overview-mobile.svg

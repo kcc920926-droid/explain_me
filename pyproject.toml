@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "explain-me"
+version = "0.2.0"
+description = "Zero-dependency SVG layout/contrast linter, multi-draft comparison gallery, and MCP server for visual explanation agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+  { name = "KwangChae Kim", email = "kcc920926@gmail.com" }
+]
+keywords = [
+  "svg",
+  "linter",
+  "accessibility",
+  "wcag",
+  "mcp",
+  "agent-skills",
+  "codex",
+  "claude-code",
+  "gemini-cli",
+  "visual-explanation",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/kcc920926-droid/explain_me"
+Repository = "https://github.com/kcc920926-droid/explain_me"
+Issues = "https://github.com/kcc920926-droid/explain_me/issues"
+Changelog = "https://github.com/kcc920926-droid/explain_me/blob/main/CHANGELOG.md"
+
+[project.scripts]
+explain-me = "explain_me.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+explain_me = ["assets/*.html"]
