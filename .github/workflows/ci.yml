@@ -27,15 +27,4 @@ jobs:
         run: |
           python scripts/ui_harness.py lint --strict docs/overview.svg
           python scripts/ui_harness.py lint --strict docs/overview-mobile.svg
-      - name: Verify SKILL.md frontmatter contract
-        run: |
-          python -c '
-          from pathlib import Path
-          text = Path("SKILL.md").read_text(encoding="utf-8")
-          assert text.startswith("---\n"), "Missing YAML frontmatter start"
-          end = text.find("\n---\n", 4)
-          assert end > 0, "Missing YAML frontmatter end"
-          header = text[4:end]
-          assert "name: explain-me" in header, "Expected skill name explain-me"
-          assert "description:" in header, "Expected skill description"
-          '
+

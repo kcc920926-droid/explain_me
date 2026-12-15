@@ -362,5 +362,18 @@ class SelectionHarnessTests(unittest.TestCase):
         self.assertFalse(worker.is_alive(), "serve --once did not shut down automatically after selection")
 
 
+    def test_skill_package_metadata_and_frontmatter_contracts(self):
+        skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(skill_text.startswith("---\n"))
+        end = skill_text.find("\n---\n", 4)
+        self.assertGreater(end, 0)
+        header = skill_text[4:end]
+        self.assertIn("name: explain-me", header)
+        self.assertIn("description:", header)
+        openai_yaml = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        self.assertIn('display_name: "explain_me"', openai_yaml)
+        self.assertTrue((ROOT / "LICENSE").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
